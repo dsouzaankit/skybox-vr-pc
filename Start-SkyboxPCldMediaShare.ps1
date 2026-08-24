@@ -2,7 +2,7 @@
 <#
 .SYNOPSIS
   Start SKYBOX VR if idle, map the configured AirScreen share, wait until you quit,
-  then unmap. Leaves Skybox running.
+  then unmap. Quits Skybox only if this launcher started it.
 
 .DESCRIPTION
   Direct-run launcher. Library parts (dot-source these from other scripts):
@@ -45,7 +45,7 @@ function Wait-SkyboxVrPcUserExit {
     param([string] $ShareName)
     Write-Host ''
     Write-Host ("AirScreen share is active. Press Enter or Ctrl+C to unmap {0} and exit." -f $ShareName)
-    Write-Host 'SKYBOX is left running.'
+    Write-Host 'SKYBOX is quit on exit only if this script started it.'
     try {
         while ($true) {
             if ([Console]::KeyAvailable) {
@@ -74,10 +74,14 @@ try {
     }
     Wait-SkyboxVrPcUserExit -ShareName $target.ShareName
 } finally {
-    Stop-SkyboxPcClientMinimizeWatch
     try {
         [void](Unmap-SkyboxVrPcShare)
     } catch {
         Write-Warning ("Skybox PC client mapping cleanup on quit failed: {0}" -f $_.Exception.Message)
+    }
+    try {
+        Stop-SkyboxVrPcProcess -OnlyIfThisSessionStarted
+    } catch {
+        Write-Warning ("Skybox PC client quit failed: {0}" -f $_.Exception.Message)
     }
 }

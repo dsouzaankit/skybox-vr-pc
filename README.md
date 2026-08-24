@@ -2,7 +2,7 @@
 
 PowerShell helpers for the SKYBOX VR (AirScreen) PC client. Four parts: **config**, **start/stop process**, **map path**, **unmap path**.
 
-Defaults live in `skybox_vr_pc.config.json`. Only that share is added or removed; `3d_fullsbs_trans` and other Add-folders entries are left alone. SKYBOX is not quit by the launcher or by `Unmap-SkyboxVrPcShare`.
+Defaults live in `skybox_vr_pc.config.json`. Only that share is added or removed; `3d_fullsbs_trans` and other Add-folders entries are left alone. `Unmap-SkyboxVrPcShare` does not quit SKYBOX. The standalone launcher unmaps, then quits SKYBOX only if this run started it.
 
 Requires PowerShell 5.1+. Local client API: `http://127.0.0.1:8018`. Optional exe override: `SKYBOX_VR_PC_EXE` or `3D_PLAYLIST_SKYBOX_EXE`.
 
@@ -23,9 +23,9 @@ CLI flags override the file: `-ConfigPath`, `-SharePath`, `-ShareName` on the la
 .\Start-SkyboxPCldMediaShare.ps1
 ```
 
-Same sequence as a caller that owns teardown: start SKYBOX if idle, map the configured folder, wait for Enter or Ctrl+C, then unmap. SKYBOX stays running.
+Starts SKYBOX if idle, maps the configured folder, waits for Enter or Ctrl+C, then unmaps. If this run started SKYBOX, it is quit after unmap. If SKYBOX was already running, it is left alone.
 
-Killing the console from Task Manager can skip unmap. Run `Unmap-SkyboxVrPcShare` (or this launcher again) to clean up.
+Killing the console from Task Manager can skip unmap and quit. Run `Unmap-SkyboxVrPcShare` (or this launcher again) to clean up.
 
 ## Library parts
 
@@ -49,6 +49,7 @@ try {
     # ... work ...
 } finally {
     [void](Unmap-SkyboxVrPcShare)
+    Stop-SkyboxVrPcProcess -OnlyIfThisSessionStarted
 }
 ```
 
@@ -56,4 +57,4 @@ try {
 
 `Start-SkyboxVrPcProcess` starts SKYBOX if it is not running (installed exe, else Steam app `1162750`), hides the main window to the tray, and waits until `:8018` answers. Returns `$true` when the API is reachable.
 
-`Stop-SkyboxVrPcProcess` is optional. `-OnlyIfThisSessionStarted` quits SKYBOX only when this session launched it (marker under `%LOCALAPPDATA%\Skybox_vr_pc\`). That marker is separate from the `3d_playlist_local` workflow marker.
+`Stop-SkyboxVrPcProcess` is optional for importers. `-OnlyIfThisSessionStarted` quits SKYBOX only when this session launched it (marker under `%LOCALAPPDATA%\Skybox_vr_pc\`). That marker is separate from the `3d_playlist_local` workflow marker. The standalone launcher always uses this flag.
