@@ -25,6 +25,8 @@ CLI flags override the file: `-ConfigPath`, `-SharePath`, `-ShareName` on the la
 
 Starts SKYBOX if idle, hides it to the tray the same way as `3d_playlist_local` (short hide-to-tray watch until the main window stays hidden, then stop fighting if you restore it), maps the configured folder, then **keeps this console open** until Enter or Ctrl+C (same wait loop as the first working commit). If this run started SKYBOX, it is quit after unmap. If SKYBOX was already running, it is left alone.
 
+An Explorer shortcut (or double-click) to the `.ps1` often uses a host that cannot wait, so the first window closes. The script then starts a normal `powershell.exe -File … -Hosted` window that stays up. Running from an already-open PowerShell prompt does not relaunch.
+
 Killing the console from Task Manager can skip unmap and quit. Run `Unmap-SkyboxVrPcShare` (or this launcher again) to clean up.
 
 ## Library parts

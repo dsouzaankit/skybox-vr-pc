@@ -32,10 +32,54 @@
 param(
     [string] $ConfigPath = '',
     [string] $SharePath = '',
-    [string] $ShareName = ''
+    [string] $ShareName = '',
+    [switch] $Hosted
 )
 
 $ErrorActionPreference = 'Stop'
+
+function Test-SkyboxVrPcExplorerLaunch {
+    try {
+        if ([Console]::IsInputRedirected) { return $true }
+    } catch {
+        return $true
+    }
+    try {
+        $self = Get-CimInstance Win32_Process -Filter "ProcessId=$PID" -ErrorAction Stop
+        $parId = [int]$self.ParentProcessId
+        for ($i = 0; $i -lt 4 -and $parId -gt 0; $i++) {
+            $par = Get-CimInstance Win32_Process -Filter "ProcessId=$parId" -ErrorAction Stop
+            $n = [string]$par.Name
+            if ($n -match '(?i)^(explorer|sihost)\.exe$') { return $true }
+            $parId = [int]$par.ParentProcessId
+        }
+    } catch { }
+    return $false
+}
+
+if (-not $Hosted.IsPresent -and (Test-SkyboxVrPcExplorerLaunch)) {
+    $file = $PSCommandPath
+    if ([string]::IsNullOrWhiteSpace($file)) {
+        $file = [string]$MyInvocation.MyCommand.Path
+    }
+    $pwsh = Join-Path $PSHOME 'powershell.exe'
+    if (-not (Test-Path -LiteralPath $pwsh -PathType Leaf)) {
+        $pwsh = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+    }
+    $arg = '-NoLogo -NoProfile -ExecutionPolicy Bypass -File "' + $file + '" -Hosted'
+    if ($PSBoundParameters.ContainsKey('ConfigPath') -and -not [string]::IsNullOrWhiteSpace($ConfigPath)) {
+        $arg += ' -ConfigPath "' + $ConfigPath + '"'
+    }
+    if ($PSBoundParameters.ContainsKey('SharePath') -and -not [string]::IsNullOrWhiteSpace($SharePath)) {
+        $arg += ' -SharePath "' + $SharePath + '"'
+    }
+    if ($PSBoundParameters.ContainsKey('ShareName') -and -not [string]::IsNullOrWhiteSpace($ShareName)) {
+        $arg += ' -ShareName "' + $ShareName + '"'
+    }
+    $wd = Split-Path -Parent $file
+    Start-Process -FilePath $pwsh -ArgumentList $arg -WorkingDirectory $wd
+    exit 0
+}
 
 . (Join-Path $PSScriptRoot 'SkyboxVrPc.UnmapPath.ps1')
 
