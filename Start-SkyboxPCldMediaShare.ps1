@@ -15,15 +15,15 @@
     . P:\all_scripts\Skybox_vr_pc\SkyboxVrPc.UnmapPath.ps1  # pulls Config, Process, MapPath
     try {
       if (-not (Start-SkyboxVrPcProcess)) { throw 'Skybox API not reachable' }
-      if (-not (Map-SkyboxVrPcShare)) { throw 'Could not map AirScreen share' }
+      if (-not (Map-SkyboxVrPcShare -All)) { throw 'Could not map AirScreen share' }
       # ... work ...
     } finally {
-      [void](Unmap-SkyboxVrPcShare)
+      [void](Unmap-SkyboxVrPcShare -All)
       Stop-SkyboxVrPcProcess -OnlyIfThisSessionStarted
     }
 
-  ShareName / SharePath default from skybox_vr_pc.config.json.
-  Does not touch 3d_fullsbs_trans or the playlist Skybox-started marker.
+  ShareName / SharePath / Shares[] from skybox_vr_pc.config.json.
+  Standalone map/unmap uses every Shares[] entry (p_cld_media, L:, 3d_fullsbs_trans).
 
 .NOTES
   Ctrl+C and normal console close run finally. Killing the window from Task Manager
@@ -83,13 +83,23 @@ if (-not $Hosted.IsPresent -and (Test-SkyboxVrPcExplorerLaunch)) {
 
 . (Join-Path $PSScriptRoot 'SkyboxVrPc.UnmapPath.ps1')
 
-[void](Initialize-SkyboxVrPcConfig -ConfigPath $ConfigPath -SharePath $SharePath -ShareName $ShareName)
-$target = Get-SkyboxVrPcShareTarget -RequireFolder
+[void](Initialize-SkyboxVrPcConfig -ConfigPath $ConfigPath)
+$targets = @(Get-SkyboxVrPcShareTargets)
+if ($targets.Count -eq 0) {
+    throw 'No AirScreen shares in skybox_vr_pc.config.json.'
+}
+$primary = $targets[0]
+if (-not (Test-SkyboxVrPcShareFolder -ResolvedPath $primary.SharePath)) {
+    throw "Share folder not found: $($primary.SharePath)"
+}
+$shareLabel = (($targets | ForEach-Object { '{0} ({1})' -f $_.ShareName, $_.SharePath }) -join ', ')
+$target = $primary
+Write-Host ("[skybox] Config has {0} share(s): {1}" -f $targets.Count, $shareLabel)
 
 function Wait-SkyboxVrPcUserExit {
     param([string] $ShareName)
     Write-Host ''
-    Write-Host ("AirScreen share is active. Press Enter or Ctrl+C to unmap {0} and exit." -f $ShareName)
+    Write-Host ("AirScreen shares are active. Press Enter or Ctrl+C to unmap {0} and exit." -f $ShareName)
     Write-Host 'SKYBOX is quit on exit only if this script started it.'
     try {
         while ($true) {
@@ -109,19 +119,19 @@ try {
 } catch { }
 
 try {
-    Write-Host ("Skybox AirScreen share: {0} (name {1}; config {2})" -f $target.SharePath, $target.ShareName, $target.ConfigPath)
+    Write-Host ("Skybox AirScreen shares: {0} (config {1})" -f $shareLabel, $target.ConfigPath)
     $started = Start-SkyboxVrPcProcess
     if (-not $started -and -not (Test-SkyboxBackendReachable)) {
         throw 'SKYBOX VR desktop local API is not reachable; cannot add the AirScreen share.'
     }
-    if (-not (Map-SkyboxVrPcShare)) {
-        throw "Could not add AirScreen share $($target.SharePath)"
+    if (-not (Map-SkyboxVrPcShare -All)) {
+        throw "Could not add AirScreen share(s) $shareLabel"
     }
-    Wait-SkyboxVrPcUserExit -ShareName $target.ShareName
+    Wait-SkyboxVrPcUserExit -ShareName $shareLabel
 } finally {
     Stop-SkyboxPcClientMinimizeWatch
     try {
-        [void](Unmap-SkyboxVrPcShare)
+        [void](Unmap-SkyboxVrPcShare -All)
     } catch {
         Write-Warning ("Skybox PC client mapping cleanup on quit failed: {0}" -f $_.Exception.Message)
     }

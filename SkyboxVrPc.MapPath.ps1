@@ -187,8 +187,28 @@ function Map-SkyboxVrPcShare {
     param(
         [string] $SharePath = '',
         [string] $ShareName = '',
-        [string] $ConfigPath = ''
+        [string] $ConfigPath = '',
+        [switch] $All
     )
-    $target = Get-SkyboxVrPcShareTarget -SharePath $SharePath -ShareName $ShareName -ConfigPath $ConfigPath -RequireFolder
-    return [bool](Sync-SkyboxVrPcShareMapping -ExpectedRoot $target.SharePath -ShareName $target.ShareName)
+    $targets = @()
+    if ($All.IsPresent -and [string]::IsNullOrWhiteSpace($SharePath) -and [string]::IsNullOrWhiteSpace($ShareName)) {
+        $targets = @(Get-SkyboxVrPcShareTargets -ConfigPath $ConfigPath)
+    } else {
+        $targets = @(Get-SkyboxVrPcShareTarget -SharePath $SharePath -ShareName $ShareName -ConfigPath $ConfigPath)
+    }
+    $ok = $true
+    $mapped = 0
+    foreach ($target in $targets) {
+        if (-not (Test-SkyboxVrPcShareFolder -ResolvedPath $target.SharePath)) {
+            Write-Warning ("Share folder not found ({0}); still requesting Add-folders {1}." -f $target.SharePath, $target.ShareName)
+        }
+        Write-Host ("[skybox] Map {0} -> {1}" -f $target.ShareName, $target.SharePath)
+        if (Sync-SkyboxVrPcShareMapping -ExpectedRoot $target.SharePath -ShareName $target.ShareName) {
+            $mapped++
+        } else {
+            $ok = $false
+        }
+    }
+    if ($All.IsPresent) { return ($mapped -gt 0 -and $ok) -or ($mapped -gt 0) }
+    return ($mapped -gt 0)
 }

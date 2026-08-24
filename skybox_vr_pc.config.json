@@ -1,4 +1,18 @@
 {
   "ShareName": "p_cld_media",
-  "SharePath": "P:\\p_cld_media"
+  "SharePath": "P:\\p_cld_media",
+  "Shares": [
+    {
+      "ShareName": "p_cld_media",
+      "SharePath": "P:\\p_cld_media"
+    },
+    {
+      "ShareName": "L:",
+      "SharePath": "L:\\"
+    },
+    {
+      "ShareName": "3d_fullsbs_trans",
+      "SharePath": "M:\\m1_media\\3d_fullsbs_trans"
+    }
+  ]
 }

@@ -12,8 +12,20 @@ function Unmap-SkyboxVrPcShare {
     param(
         [string] $SharePath = '',
         [string] $ShareName = '',
-        [string] $ConfigPath = ''
+        [string] $ConfigPath = '',
+        [switch] $All
     )
-    $target = Get-SkyboxVrPcShareTarget -SharePath $SharePath -ShareName $ShareName -ConfigPath $ConfigPath
-    return [bool](Sync-SkyboxVrPcShareMapping -ExpectedRoot $target.SharePath -ShareName $target.ShareName -Removed)
+    $targets = @()
+    if ($All.IsPresent -and [string]::IsNullOrWhiteSpace($SharePath) -and [string]::IsNullOrWhiteSpace($ShareName)) {
+        $targets = @(Get-SkyboxVrPcShareTargets -ConfigPath $ConfigPath)
+    } else {
+        $targets = @(Get-SkyboxVrPcShareTarget -SharePath $SharePath -ShareName $ShareName -ConfigPath $ConfigPath)
+    }
+    $ok = $true
+    foreach ($target in $targets) {
+        if (-not (Sync-SkyboxVrPcShareMapping -ExpectedRoot $target.SharePath -ShareName $target.ShareName -Removed)) {
+            $ok = $false
+        }
+    }
+    return $ok
 }

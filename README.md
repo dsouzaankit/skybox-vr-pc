@@ -2,7 +2,7 @@
 
 PowerShell helpers for the SKYBOX VR (AirScreen) PC client. Four parts: **config**, **start/stop process**, **map path**, **unmap path**.
 
-Defaults live in `skybox_vr_pc.config.json`. Only that share is added or removed; `3d_fullsbs_trans` and other Add-folders entries are left alone. `Unmap-SkyboxVrPcShare` does not quit SKYBOX. The standalone launcher unmaps, then quits SKYBOX only if this run started it.
+Defaults live in `skybox_vr_pc.config.json` (`Shares[]`, plus `ShareName` / `SharePath` for the first entry). Only the standalone launcher (`Start-SkyboxPCldMediaShare.ps1`) maps and unmaps every share (`-All`). Other scripts (`3d_playlist_local`, importers) map the first share only unless they pass `-All`. Playlist still points `3d_fullsbs_trans` at the live dummy letter itself. `Unmap-SkyboxVrPcShare` does not quit SKYBOX. The standalone launcher unmaps, then quits SKYBOX only if this run started it.
 
 Requires PowerShell 5.1+. Local client API: `http://127.0.0.1:8018`. Optional exe override: `SKYBOX_VR_PC_EXE` or `3D_PLAYLIST_SKYBOX_EXE`.
 
@@ -11,7 +11,12 @@ Requires PowerShell 5.1+. Local client API: `http://127.0.0.1:8018`. Optional ex
 ```json
 {
   "ShareName": "p_cld_media",
-  "SharePath": "P:\\p_cld_media"
+  "SharePath": "P:\\p_cld_media",
+  "Shares": [
+    { "ShareName": "p_cld_media", "SharePath": "P:\\p_cld_media" },
+    { "ShareName": "L:", "SharePath": "L:\\" },
+    { "ShareName": "3d_fullsbs_trans", "SharePath": "M:\\m1_media\\3d_fullsbs_trans" }
+  ]
 }
 ```
 
@@ -23,7 +28,7 @@ CLI flags override the file: `-ConfigPath`, `-SharePath`, `-ShareName` on the la
 .\Start-SkyboxPCldMediaShare.ps1
 ```
 
-Starts SKYBOX if idle, hides it to the tray the same way as `3d_playlist_local` (short hide-to-tray watch until the main window stays hidden, then stop fighting if you restore it), maps the configured folder, then **keeps this console open** until Enter or Ctrl+C (same wait loop as the first working commit). If this run started SKYBOX, it is quit after unmap. If SKYBOX was already running, it is left alone.
+Starts SKYBOX if idle, hides it to the tray the same way as `3d_playlist_local`, maps **every** `Shares[]` path (`p_cld_media`, `L:`, `3d_fullsbs_trans`), then **keeps this console open** until Enter or Ctrl+C. Missing folders are still sent to Add-folders. If this run started SKYBOX, it is quit after unmap. If SKYBOX was already running, it is left alone.
 
 An Explorer shortcut (or double-click) to the `.ps1` often uses a host that cannot wait, so the first window closes. The script then starts a normal `powershell.exe -File … -Hosted` window that stays up. Running from an already-open PowerShell prompt does not relaunch.
 
@@ -31,12 +36,12 @@ Killing the console from Task Manager can skip unmap and quit. Run `Unmap-Skybox
 
 ## Library parts
 
-Dot-source from other scripts. Callers must start SKYBOX **before** map, and unmap in **their** `finally`.
+Dot-source from other scripts. Callers must start SKYBOX **before** map, and unmap in **their** `finally`. Omit `-All` so only the first config share is mapped (`p_cld_media`). `-All` is for the standalone launcher.
 
 | File | Role |
 | --- | --- |
-| `skybox_vr_pc.config.json` | Share name and path |
-| `SkyboxVrPc.Config.ps1` | `Initialize-SkyboxVrPcConfig`, `Get-SkyboxVrPcShareTarget` |
+| `skybox_vr_pc.config.json` | Share list (`Shares[]`) |
+| `SkyboxVrPc.Config.ps1` | `Initialize-SkyboxVrPcConfig`, `Get-SkyboxVrPcShareTarget`, `Get-SkyboxVrPcShareTargets` |
 | `SkyboxVrPc.Process.ps1` | `Start-SkyboxVrPcProcess`, `Stop-SkyboxVrPcProcess` |
 | `SkyboxVrPc.MapPath.ps1` | `Map-SkyboxVrPcShare` (does not start SKYBOX) |
 | `SkyboxVrPc.UnmapPath.ps1` | `Unmap-SkyboxVrPcShare` (does not quit SKYBOX) |
