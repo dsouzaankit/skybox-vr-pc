@@ -23,7 +23,7 @@ CLI flags override the file: `-ConfigPath`, `-SharePath`, `-ShareName` on the la
 .\Start-SkyboxPCldMediaShare.ps1
 ```
 
-Starts SKYBOX if idle, maps the configured folder, waits for Enter or Ctrl+C, then unmaps. If this run started SKYBOX, it is quit after unmap. If SKYBOX was already running, it is left alone.
+Starts SKYBOX if idle, hides it to the tray the same way as `3d_playlist_local` (short hide-to-tray watch until the main window stays hidden, then stop fighting if you restore it), maps the configured folder, then **keeps this console open** until Enter or Ctrl+C (same wait loop as the first working commit). If this run started SKYBOX, it is quit after unmap. If SKYBOX was already running, it is left alone.
 
 Killing the console from Task Manager can skip unmap and quit. Run `Unmap-SkyboxVrPcShare` (or this launcher again) to clean up.
 
@@ -55,6 +55,6 @@ try {
 
 ## Process start / stop
 
-`Start-SkyboxVrPcProcess` starts SKYBOX if it is not running (installed exe, else Steam app `1162750`), hides the main window to the tray, and waits until `:8018` answers. Returns `$true` when the API is reachable.
+`Start-SkyboxVrPcProcess` starts SKYBOX if it is not running (installed exe, else Steam app `1162750`), hides the main window to the tray (20s watch if already running, 30s if this session started it; stops once the window stays hidden ~1.5s), and waits until `:8018` answers. Returns `$true` when the API is reachable.
 
 `Stop-SkyboxVrPcProcess` is optional for importers. `-OnlyIfThisSessionStarted` quits SKYBOX only when this session launched it (marker under `%LOCALAPPDATA%\Skybox_vr_pc\`). That marker is separate from the `3d_playlist_local` workflow marker. The standalone launcher always uses this flag.

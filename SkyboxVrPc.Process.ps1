@@ -429,6 +429,7 @@ function Start-SkyboxVrPcProcess {
             if ((Minimize-SkyboxPcClientWindows) -gt 0) { break }
             Start-Sleep -Milliseconds 400
         }
+        Start-SkyboxPcClientMinimizeWatch -Seconds 20
         if (Wait-SkyboxBackendReachable -TimeoutSec 12) { return $true }
         Write-Warning '[skybox] Process is running but http://127.0.0.1:8018 is not ready yet.'
         return $false

@@ -19,6 +19,7 @@
       # ... work ...
     } finally {
       [void](Unmap-SkyboxVrPcShare)
+      Stop-SkyboxVrPcProcess -OnlyIfThisSessionStarted
     }
 
   ShareName / SharePath default from skybox_vr_pc.config.json.
@@ -74,6 +75,7 @@ try {
     }
     Wait-SkyboxVrPcUserExit -ShareName $target.ShareName
 } finally {
+    Stop-SkyboxPcClientMinimizeWatch
     try {
         [void](Unmap-SkyboxVrPcShare)
     } catch {
