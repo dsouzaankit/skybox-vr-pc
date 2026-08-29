@@ -4,7 +4,8 @@
   Add the configured folder as a Skybox AirScreen Add-folders share.
   Does not start Skybox; call Start-SkyboxVrPcProcess first.
 #>
-if ($script:SkyboxVrPcMapPathDotSourced) { return }
+$v = Get-Variable -Name SkyboxVrPcMapPathDotSourced -Scope Script -ErrorAction SilentlyContinue
+if ($null -ne $v -and $v.Value) { return }
 $script:SkyboxVrPcMapPathDotSourced = $true
 
 . (Join-Path $PSScriptRoot 'SkyboxVrPc.Process.ps1')

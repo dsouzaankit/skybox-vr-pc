@@ -3,7 +3,8 @@
 .SYNOPSIS
   Remove the configured Skybox AirScreen Add-folders share. Does not quit Skybox.
 #>
-if ($script:SkyboxVrPcUnmapPathDotSourced) { return }
+$v = Get-Variable -Name SkyboxVrPcUnmapPathDotSourced -Scope Script -ErrorAction SilentlyContinue
+if ($null -ne $v -and $v.Value) { return }
 $script:SkyboxVrPcUnmapPathDotSourced = $true
 
 . (Join-Path $PSScriptRoot 'SkyboxVrPc.MapPath.ps1')

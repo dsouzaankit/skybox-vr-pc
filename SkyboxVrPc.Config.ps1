@@ -6,7 +6,8 @@
 .NOTES
   Dot-source only. Importers typically load this first, then Process, MapPath, UnmapPath.
 #>
-if ($script:SkyboxVrPcConfigDotSourced) { return }
+$v = Get-Variable -Name SkyboxVrPcConfigDotSourced -Scope Script -ErrorAction SilentlyContinue
+if ($null -ne $v -and $v.Value) { return }
 $script:SkyboxVrPcConfigDotSourced = $true
 
 $script:SkyboxBackendBaseUrl = 'http://127.0.0.1:8018'

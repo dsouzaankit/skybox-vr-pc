@@ -7,7 +7,8 @@
   Dot-source only. Call Start-SkyboxVrPcProcess before Map-SkyboxVrPcShare.
   Stop-SkyboxVrPcProcess is optional; the standalone launcher leaves Skybox running.
 #>
-if ($script:SkyboxVrPcProcessDotSourced) { return }
+$v = Get-Variable -Name SkyboxVrPcProcessDotSourced -Scope Script -ErrorAction SilentlyContinue
+if ($null -ne $v -and $v.Value) { return }
 $script:SkyboxVrPcProcessDotSourced = $true
 
 . (Join-Path $PSScriptRoot 'SkyboxVrPc.Config.ps1')
