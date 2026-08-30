@@ -65,3 +65,23 @@ try {
 `Start-SkyboxVrPcProcess` starts SKYBOX if it is not running (installed exe, else Steam app `1162750`), hides the main window to the tray (20s watch if already running, 30s if this session started it; stops once the window stays hidden ~1.5s), and waits until `:8018` answers. Returns `$true` when the API is reachable.
 
 `Stop-SkyboxVrPcProcess` is optional for importers. `-OnlyIfThisSessionStarted` quits SKYBOX only when this session launched it (marker under `%LOCALAPPDATA%\Skybox_vr_pc\`). That marker is separate from the `3d_playlist_local` workflow marker. The standalone launcher always uses this flag.
+
+## Downstream repos (submodule bump)
+
+Pushing here does **not** move other repos. Any git tree that vendors this project as `Skybox_vr_pc` still points at the old SHA until you bump and commit the pointer.
+
+| Repo | Path | After an update here |
+| --- | --- | --- |
+| [3d_playlist_local](https://github.com/dsouzaankit/3d_playlist_local) | `Skybox_vr_pc/` | Bump submodule, commit, push |
+| [global_rand_3d_playlist](https://github.com/dsouzaankit/global_rand_3d_playlist) | `Skybox_vr_pc/` | Bump submodule, commit, push |
+| [ios_3d_loop_segments](https://github.com/dsouzaankit/ios_3d_loop_segments) | `Skybox_vr_pc/` | Bump submodule, commit, push |
+| [3d_loop_segments](https://github.com/dsouzaankit/3d_loop_segments) | (no submodule) | No bump. Loads `SKYBOX_VR_PC_ROOT`, then `P:\all_scripts\Skybox_vr_pc`, then a `Skybox_vr_pc` folder walked from the script |
+
+Playlist and iOS companion also fall back to `P:\all_scripts\Skybox_vr_pc` or `SKYBOX_VR_PC_ROOT` if the submodule tree is missing. Deploy copies of playlist still ship whatever SHA was recorded at bump time.
+
+```powershell
+git submodule update --remote Skybox_vr_pc
+git add Skybox_vr_pc
+git commit -m "Bump Skybox_vr_pc submodule."
+git push
+```
