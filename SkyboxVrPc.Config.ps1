@@ -165,9 +165,9 @@ function Get-SkyboxVrPcShareTargets {
         if (-not [string]::IsNullOrWhiteSpace($ShareName)) { $init.ShareName = $ShareName }
         [void](Initialize-SkyboxVrPcConfig @init)
     }
+    $cfg = Get-SkyboxVrPcConfig
     $list = @($script:SkyboxVrPcShareList)
     if ($list.Count -eq 0) {
-        $cfg = Get-SkyboxVrPcConfig
         $list = @([pscustomobject]@{ ShareName = $cfg.ShareName; SharePath = $cfg.SharePath })
     }
     $out = [System.Collections.Generic.List[object]]::new()
