@@ -73,11 +73,11 @@ Pushing here does **not** move other repos. Any git tree that vendors this proje
 | Repo | Path | After an update here |
 | --- | --- | --- |
 | [3d_playlist_local](https://github.com/dsouzaankit/3d_playlist_local) | `Skybox_vr_pc/` | Bump submodule, commit, push |
-| [global_rand_3d_playlist](https://github.com/dsouzaankit/global_rand_3d_playlist) | `Skybox_vr_pc/` | Bump submodule, commit, push |
+| [global_rand_3d_playlist](https://github.com/dsouzaankit/global_rand_3d_playlist) | `Skybox_vr_pc/` | Bump submodule, commit, push (own pointer; not via playlist) |
+| [3d_loop_segments](https://github.com/dsouzaankit/3d_loop_segments) | `Skybox_vr_pc/` | Bump submodule, commit, push |
 | [ios_3d_loop_segments](https://github.com/dsouzaankit/ios_3d_loop_segments) | `Skybox_vr_pc/` | Bump submodule, commit, push |
-| [3d_loop_segments](https://github.com/dsouzaankit/3d_loop_segments) | (no submodule) | No bump. Loads `SKYBOX_VR_PC_ROOT`, then `P:\all_scripts\Skybox_vr_pc`, then a `Skybox_vr_pc` folder walked from the script |
 
-Playlist and iOS companion also fall back to `P:\all_scripts\Skybox_vr_pc` or `SKYBOX_VR_PC_ROOT` if the submodule tree is missing. Deploy copies of playlist still ship whatever SHA was recorded at bump time.
+Each consumer also falls back to `SKYBOX_VR_PC_ROOT` or `P:\all_scripts\Skybox_vr_pc` if the submodule tree is missing. Deploy copies still ship whatever SHA was recorded at bump time.
 
 ```powershell
 git submodule update --remote Skybox_vr_pc
