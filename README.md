@@ -14,11 +14,12 @@ Requires PowerShell 5.1+. Local client API: `http://127.0.0.1:8018`. Optional ex
   "SharePath": "P:\\p_cld_media",
   "Shares": [
     { "ShareName": "p_cld_media", "SharePath": "P:\\p_cld_media" },
-    { "ShareName": "L:", "SharePath": "L:\\" },
     { "ShareName": "3d_fullsbs_trans", "SharePath": "M:\\m1_media\\3d_fullsbs_trans" }
   ]
 }
 ```
+
+Phone media for Quest is **not** an AirScreen Add-folders share of the rclone `L:` mount (unreliable). Companion exposes phone WebDAV via **`rclone serve dlna`** instead.
 
 CLI flags override the file: `-ConfigPath`, `-SharePath`, `-ShareName` on the launcher, or the same parameters on `Initialize-SkyboxVrPcConfig` / `Map-SkyboxVrPcShare` / `Unmap-SkyboxVrPcShare`.
 
@@ -28,7 +29,7 @@ CLI flags override the file: `-ConfigPath`, `-SharePath`, `-ShareName` on the la
 .\Start-SkyboxPCldMediaShare.ps1
 ```
 
-Starts SKYBOX if idle, hides it to the tray the same way as `3d_playlist_local`, maps **every** `Shares[]` path (`p_cld_media`, `L:`, `3d_fullsbs_trans`), then **keeps this console open** until Enter or Ctrl+C. Missing folders are still sent to Add-folders. If this run started SKYBOX, it is quit after unmap. If SKYBOX was already running, it is left alone.
+Starts SKYBOX if idle, hides it to the tray the same way as `3d_playlist_local`, maps **every** `Shares[]` path (`p_cld_media`, `3d_fullsbs_trans`), then **keeps this console open** until Enter or Ctrl+C. Missing folders are still sent to Add-folders. If this run started SKYBOX, it is quit after unmap. If SKYBOX was already running, it is left alone.
 
 An Explorer shortcut (or double-click) to the `.ps1` often uses a host that cannot wait, so the first window closes. The script then starts a normal `powershell.exe -File … -Hosted` window that stays up. Running from an already-open PowerShell prompt does not relaunch.
 
