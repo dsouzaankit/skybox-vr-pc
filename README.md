@@ -1,5 +1,7 @@
 # skybox-vr-pc
 
+> No maintained project uses this repo any more (December 2026). The standalone launcher, `Start-SkyboxPCldMediaShare.ps1`, can still be run by hand.
+
 PowerShell helpers for the SKYBOX VR (AirScreen) PC client. Four parts: **config**, **start/stop process**, **map path**, **unmap path**.
 
 Defaults live in `skybox_vr_pc.config.json` (`Shares[]`, plus `ShareName` / `SharePath` for the first entry). Only the standalone launcher (`Start-SkyboxPCldMediaShare.ps1`) maps and unmaps every share (`-All`). Importing scripts map the first share only unless they pass `-All`. `Unmap-SkyboxVrPcShare` does not quit SKYBOX. The standalone launcher unmaps, then quits SKYBOX only if this run started it.
@@ -67,21 +69,9 @@ try {
 
 `Stop-SkyboxVrPcProcess` is optional for importers. `-OnlyIfThisSessionStarted` quits SKYBOX only when this session launched it (marker under `%LOCALAPPDATA%\Skybox_vr_pc\`). The standalone launcher always uses this flag.
 
-## Downstream repos (submodule bump)
+## Former consumers
 
-Pushing here does **not** move other repos. Any git tree that vendors this project as `Skybox_vr_pc` still points at the old SHA until you bump and commit the pointer.
+No maintained project uses this repo any more (December 2026), so there is no submodule to bump after a change here.
 
-| Repo | Path | After an update here |
-| --- | --- | --- |
-| [3d_loop_segments](https://github.com/dsouzaankit/3d_loop_segments) | `Skybox_vr_pc/` | Bump submodule, commit, push |
-
-No longer consumers (2026-12-18): `3d_playlist_local`, `global_rand_3d_playlist` and `ios_3d_loop_segments` stopped using the SKYBOX PC client and dropped this submodule. Playlist copies deployed to media folders before that still use it until redeployed.
-
-`3d_loop_segments` also falls back to `SKYBOX_VR_PC_ROOT` or `P:\all_scripts\Skybox_vr_pc` if the submodule tree is missing. Deploy copies still ship whatever SHA was recorded at bump time.
-
-```powershell
-git submodule update --remote Skybox_vr_pc
-git add Skybox_vr_pc
-git commit -m "Bump Skybox_vr_pc submodule."
-git push
-```
+- `3d_playlist_local`, `global_rand_3d_playlist`, `ios_3d_loop_segments`: stopped using the SKYBOX PC client and dropped the submodule. Playlist copies deployed to media folders before that still use it until redeployed.
+- `3d_loop_segments`: deprecated and archived; its last commit still points at this repo as a submodule.
